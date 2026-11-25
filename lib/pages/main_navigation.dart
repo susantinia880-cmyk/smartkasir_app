@@ -1,12 +1,9 @@
-// Mengimpor pustaka dasar antarmuka Flutter Material 3
 import 'package:flutter/material.dart';
-
-// Tab 0: Beranda & Katalog Produk (Modul M11)
+// Impor sesuai dengan nama file yang ada di folder pages Anda
 import 'dashboard_page.dart';
-// Tab 3: Profil Toko & Kelola Staf Karyawan (Modul M12)
+import 'cart_page.dart';
 import 'profil_toko_page.dart';
 
-// Kerangka navigasi bawah (BottomNavigationBar)
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
 
@@ -15,87 +12,56 @@ class MainNavigation extends StatefulWidget {
 }
 
 class _MainNavigationState extends State<MainNavigation> {
-  // Indeks tab aktif (default: 0 = Beranda)
   int _currentIndex = 0;
 
-  // Daftar 4 layar menu utama
+  // Daftar halaman menggunakan nama kelas yang sesuai dengan project Anda
   final List<Widget> _pages = [
-    // 0: Beranda (Katalog Produk & CRUD SQLite)
     const DashboardPage(),
-
-    // 1: Kasir POS (placeholder Modul M14)
-    const Center(
-      child: Text(
-        'Menu 2: Transaksi Kasir POS (Modul M14)',
-        style: TextStyle(fontSize: 16),
-      ),
-    ),
-
-    // 2: Riwayat (placeholder Modul M14)
-    const Center(
-      child: Text(
-        'Menu 3: Riwayat Penjualan & Laporan (Modul M14)',
-        style: TextStyle(fontSize: 16),
-      ),
-    ),
-
-    // 3: Toko (Profil Toko SharedPreferences & Kelola Staf M12)
+    CartPage(
+      keranjangAwal: const [], // Berikan list kosong sebagai nilai awal
+      onCheckoutSuccess: () {
+        // Aksi yang dijalankan ketika checkout berhasil (bisa dikosongkan dulu)
+      },
+    ),      
+    const Placeholder(),   // Atau halaman riwayat Anda
     const ProfilTokoPage(),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _pages[_currentIndex],
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 10,
-              offset: const Offset(0, -2),
-            ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
-          },
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.white,
-          selectedItemColor: const Color(0xFF1E3A8A),
-          unselectedItemColor: Colors.grey.shade500,
-          selectedLabelStyle: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 11,
+      body: IndexedStack(
+        index: _currentIndex,
+        children: _pages,
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: Colors.blue.shade800,
+        unselectedItemColor: Colors.grey,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.storefront),
+            label: 'Beranda',
           ),
-          unselectedLabelStyle: const TextStyle(fontSize: 10),
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.storefront_outlined),
-              activeIcon: Icon(Icons.storefront),
-              label: 'Beranda',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_cart_outlined),
-              activeIcon: Icon(Icons.shopping_cart),
-              label: 'Kasir',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.receipt_long_outlined),
-              activeIcon: Icon(Icons.receipt_long),
-              label: 'Riwayat',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.store_outlined),
-              activeIcon: Icon(Icons.store),
-              label: 'Toko',
-            ),
-          ],
-        ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.point_of_sale),
+            label: 'Kasir',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.receipt_long),
+            label: 'Riwayat',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.business),
+            label: 'Toko',
+          ),
+        ],
       ),
     );
   }

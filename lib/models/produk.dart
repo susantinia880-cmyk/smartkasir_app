@@ -54,6 +54,8 @@ class Produk {
       diskonPersen: map['diskon_persen'] as int? ?? 0,
     );
   }
+
+  String get namaProduk => null;
 }
 
 // --- DATA SEEDING AWAL PRODUK BAWAAN SMARTKASIR ---
