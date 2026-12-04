@@ -1,15 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
 import '../helpers/database_helper.dart';
 import '../models/produk.dart';
+import '../widgets/produk_gambar.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
 
   @override
-  State<DashboardPage> createState() => _DashboardPageState();
+  State<DashboardPage> createState() => DashboardPageState();
 }
 
-class _DashboardPageState extends State<DashboardPage> {
+// State dibuat publik agar bisa dipanggil muatUlang() dari MainNavigationPage
+class DashboardPageState extends State<DashboardPage> {
+  final _currency =
+      NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
+
   List<Produk> _listProduk = [];
   bool _isLoading = true;
   String _kategoriAktif = 'Semua';
@@ -21,20 +28,29 @@ class _DashboardPageState extends State<DashboardPage> {
     _muatDataProduk(_kategoriAktif);
   }
 
-  Future<void> _muatDataProduk(String kategori) async {
+  // Dipanggil dari luar (saat tab Beranda dipilih) untuk menyegarkan stok
+  void muatUlang() {
+    _muatDataProduk(_kategoriAktif, tampilkanLoading: false);
+  }
+
+  Future<void> _muatDataProduk(String kategori,
+      {bool tampilkanLoading = true}) async {
     setState(() {
-      _isLoading = true;
+      if (tampilkanLoading) _isLoading = true;
       _kategoriAktif = kategori;
     });
 
     try {
       // Memanggil fungsi berdasarkan kategori dari DatabaseHelper
-      final produkList = await DatabaseHelper.instance.getProdukByKategori(kategori);
+      final produkList =
+          await DatabaseHelper.instance.getProdukByKategori(kategori);
+      if (!mounted) return;
       setState(() {
         _listProduk = produkList;
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
       });
@@ -76,7 +92,7 @@ class _DashboardPageState extends State<DashboardPage> {
               },
             ),
           ),
-          
+
           // Bagian Daftar Produk (Grid)
           Expanded(
             child: _isLoading
@@ -87,7 +103,8 @@ class _DashboardPageState extends State<DashboardPage> {
                       )
                     : GridView.builder(
                         padding: const EdgeInsets.all(12),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
                           crossAxisSpacing: 12,
                           mainAxisSpacing: 12,
@@ -103,28 +120,35 @@ class _DashboardPageState extends State<DashboardPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  // Gambar produk (otomatis ikon jika kosong)
                                   Expanded(
-                                    child: Container(
-                                      color: Colors.grey.shade200,
-                                      child: const Center(
-                                        child: Icon(Icons.fastfood, size: 50, color: Colors.grey),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: SizedBox.expand(
+                                        child: ProdukGambar(
+                                            path: produk.gambarPath),
                                       ),
                                     ),
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
                                     produk.namaProduk,
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   Text(
-                                    'Rp ${produk.hargaJual.toStringAsFixed(0)}',
-                                    style: TextStyle(color: Colors.blue.shade800, fontWeight: FontWeight.bold),
+                                    _currency.format(produk.hargaJual),
+                                    style: TextStyle(
+                                        color: Colors.blue.shade800,
+                                        fontWeight: FontWeight.bold),
                                   ),
                                   Text(
                                     'Stok: ${produk.stok}',
-                                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                                    style: const TextStyle(
+                                        color: Colors.grey, fontSize: 12),
                                   ),
                                 ],
                               ),

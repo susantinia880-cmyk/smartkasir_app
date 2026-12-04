@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+
 import 'pages/main_navigation.dart';
 
 void main() {
-  runApp(const MyApp());
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const SmartKasirApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class SmartKasirApp extends StatelessWidget {
+  const SmartKasirApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -14,10 +16,10 @@ class MyApp extends StatelessWidget {
       title: 'SmartKasir',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        primarySwatch: Colors.blue,
         useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1E3A8A)),
       ),
-      home: const MainNavigation(),
+      home: const MainNavigationPage(),
     );
   }
 }
